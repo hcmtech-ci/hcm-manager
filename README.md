@@ -16,9 +16,19 @@ Official signed binary distribution. Application source is maintained separately
 
 Follow [the full step-by-step installation guide](INSTALL.md) for DNS, Caddy, prerequisites, every wizard prompt and recovery. Use a **fresh test VPS**, not an existing production server.
 
-**မြန်မာလို:** VPS အသစ်ထဲ SSH ဝင်ပြီး အောက်က command နှစ်ပိုင်းကို အစဉ်လိုက် run ပါ။ Domain နှစ်ခုကို VPS IP ဆီ pointing လုပ်ထားပါ။ Caddy HTTPS သုံးမယ်ဆို Caddy ထည့်ပြီး port 80/443 လွတ်ရပါမယ်။ အသေးစိတ်ကို [INSTALL.md](INSTALL.md) မှာ ကြည့်ပါ။
+### One-command installation (recommended)
 
-### 1. Install prerequisites
+Copy this single command into a private interactive terminal on a fresh Ubuntu / Debian VPS (root or sudo user). It downloads the pinned public bootstrap, verifies its SHA-256, then verifies the signed release before opening the guided installer. The bootstrap can install missing prerequisites with your confirmation. You need `curl` and `sha256sum` to start.
+
+~~~sh
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/0af8d193a07212115a60a5db71a585487507daea/install.sh -o "$f" && printf '%s  %s\n' '36fb2ab5aae827e7b4e2389e2a6f16edba767e672638dd2f35a2e24c2b604dcc' "$f" | sha256sum -c - && sh "$f"
+~~~
+
+Prepare the two DNS hostnames and HTTPS ingress first (see [INSTALL.md](INSTALL.md)). Follow the wizard prompts; after it succeeds run `hcm`. The public bootstrap is pinned to an immutable commit; the stable update worker intentionally ignores this pre-release.
+
+ကိုယ်ပိုင် VPS အသစ်မှာ အပေါ်က command တစ်ကြောင်းကို Copy/Paste လုပ်ပါ။ Install Wizard တက်လာပြီး လိုအပ်တာတွေ ဖြည့်ရန် မေးပါမယ်။
+
+### Manual verification alternative — 1. Install prerequisites
 
 ~~~sh
 sudo apt-get update
