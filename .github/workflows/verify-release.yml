@@ -1,0 +1,27 @@
+name: Verify signed HCM release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published signed release tag
+        required: true
+        default: v1.0.0_hcm
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download and verify signed release assets
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          PIN: ${{ vars.HCM_RELEASE_KEY_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)_hcm$ ]]
+          test "$PIN" = "$(sha256sum release-public.pem | cut -d' ' -f1)"
+          mkdir -p verified-assets
+          gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" --dir verified-assets
+          python3 verify-assets.py verified-assets --version "$VERSION" --pin "$PIN"
