@@ -28,6 +28,16 @@ Check that ports 80/443 are free; the distro's default Caddy service may already
 
 ## Step 2 — One-command installation
 
+### Quick command (Bash)
+
+~~~bash
+bash <(curl -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/main/install.sh)
+~~~
+
+This starts the guided installer on a fresh Ubuntu / Debian VPS. It verifies the signed application package, but directly executes the current `main` bootstrap. Only use it if you trust the publisher and repository; for independent bootstrap verification, use the recommended pinned command below. Prepare DNS and HTTPS before installation.
+
+### Pinned bootstrap verification (recommended)
+
 On a fresh Ubuntu / Debian VPS with `curl` and `sha256sum`, run the following in a private interactive terminal as root or a user with sudo access. It verifies the pinned bootstrap SHA-256, chooses the architecture, verifies the release key, manifest signature and every signed file, and then opens the setup wizard. Do not bypass a failed verification.
 
 ~~~sh
