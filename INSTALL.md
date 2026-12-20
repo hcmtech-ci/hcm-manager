@@ -26,7 +26,17 @@ sudo ss -ltnp
 
 Check that ports 80/443 are free; the distro's default Caddy service may already have started. If an existing service is using those ports, do not stop it automatically; use the existing trusted proxy option instead.
 
-## Step 2 — Download, verify and install
+## Step 2 — One-command installation
+
+On a fresh Ubuntu / Debian VPS with `curl` and `sha256sum`, run the following in a private interactive terminal as root or a user with sudo access. It verifies the pinned bootstrap SHA-256, chooses the architecture, verifies the release key, manifest signature and every signed file, and then opens the setup wizard. Do not bypass a failed verification.
+
+~~~sh
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/0af8d193a07212115a60a5db71a585487507daea/install.sh -o "$f" && printf '%s  %s\n' '36fb2ab5aae827e7b4e2389e2a6f16edba767e672638dd2f35a2e24c2b604dcc' "$f" | sha256sum -c - && sh "$f"
+~~~
+
+If it requests prerequisite package installation, review the prompt before accepting. Then proceed to Step 3. This command does not auto-configure DNS, firewall or Caddy.
+
+### Manual download and verification alternative
 
 This command selects Linux AMD64 or ARM64 automatically and uses the published `v1.0.0_hcm` **pre-release**. Independently confirm the public-key fingerprint before copying the command. Run as a normal user in a private interactive SSH terminal, not from a shared terminal or CI.
 
