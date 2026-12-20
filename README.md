@@ -16,7 +16,15 @@ Official signed binary distribution. Application source is maintained separately
 
 Follow [the full step-by-step installation guide](INSTALL.md) for DNS, Caddy, prerequisites, every wizard prompt and recovery. Use a **fresh test VPS**, not an existing production server.
 
-### One-command installation (recommended)
+### Quick command (Bash)
+
+~~~bash
+bash <(curl -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/main/install.sh)
+~~~
+
+This starts the guided installer on a fresh Ubuntu / Debian VPS. It verifies the signed application package, but directly executes the current `main` bootstrap. Only use it if you trust the publisher and repository; for independent bootstrap verification, use the recommended pinned command below. Prepare DNS and HTTPS before installation.
+
+### One-command installation with pinned bootstrap (recommended)
 
 Copy this single command into a private interactive terminal on a fresh Ubuntu / Debian VPS (root or sudo user). It downloads the pinned public bootstrap, verifies its SHA-256, then verifies the signed release before opening the guided installer. The bootstrap can install missing prerequisites with your confirmation. You need `curl` and `sha256sum` to start.
 
