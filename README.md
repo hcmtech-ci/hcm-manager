@@ -14,7 +14,24 @@ Official signed binary distribution. Application source is maintained separately
 
 ## Quick installation — Ubuntu / Debian VPS
 
-Follow [the full step-by-step installation guide](INSTALL.md) for DNS, Caddy, prerequisites, every wizard prompt and recovery. Use a **fresh test VPS**, not an existing production server.
+Use a **fresh test VPS**, not an existing production server. Follow all steps in order before running the command.
+
+| Step | Setup |
+| --- | --- |
+| 1 | [VPS and SSH login](INSTALL.md#1-vps-and-ssh) |
+| 2 | [Install system dependencies](INSTALL.md#2-system-packages) |
+| 3 | [Domain and DNS (A/AAAA)](INSTALL.md#3-domain-and-dns) |
+| 4 | [Provider firewall + UFW installation and rules](INSTALL.md#4-cloud-firewall-and-ufw) |
+| 5 | [Caddy and HTTPS](INSTALL.md#5-https-and-caddy) |
+| 6 | [Run HCM installer](INSTALL.md#6-install-hcm) |
+| 7 | [Answer every installation prompt](INSTALL.md#7-wizard-answers) |
+| 8 | [Check Panel and systemd services](INSTALL.md#8-check-the-panel-and-services) |
+| 9 | [Telegram and first-use testing](INSTALL.md#9-telegram-and-first-use-acceptance) |
+| 10 | [Troubleshooting and recovery](INSTALL.md#10-troubleshooting-and-recovery) |
+
+**Firewall:** Allow the actual SSH port before enabling UFW; for direct HTTPS allow TCP 80/443 in both the provider firewall and UFW. Never expose internal TCP 8099. See Step 4 for the full safe command sequence. HCM does not automatically configure firewall, DNS or Caddy prerequisites.
+
+**မြန်မာလို:** VPS အသစ်ကို SSH ဝင်ပြီး System packages၊ Domain/DNS၊ Cloud Firewall၊ UFW၊ Caddy/HTTPS ပြင်ဆင်မှုများကို [INSTALL.md](INSTALL.md) ထဲက အဆင့် (၁) မှ (၅) အတိုင်း အရင်လုပ်ပါ။ SSH port ကို မဖွင့်ထားဘဲ Firewall မဖွင့်ပါနှင့်။ ပြီးမှ အောက်ပါ Installer Command ကို run ပါ။
 
 ### Quick command (Bash)
 
