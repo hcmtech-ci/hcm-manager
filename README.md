@@ -29,7 +29,7 @@ Use a **fresh test VPS**, not an existing production server. Follow all steps in
 | 9 | [Telegram and first-use testing](INSTALL.md#9-telegram-and-first-use-acceptance) |
 | 10 | [Troubleshooting and recovery](INSTALL.md#10-troubleshooting-and-recovery) |
 
-**Firewall:** Allow the actual SSH port before enabling UFW; for direct HTTPS allow TCP 80/443 in both the provider firewall and UFW. Never expose internal TCP 8099. See Step 4 for the full safe command sequence. HCM does not automatically configure firewall, DNS or Caddy prerequisites.
+**Firewall:** Allow the actual SSH port before enabling UFW; for direct HTTPS allow TCP 80/443 in both the provider firewall and UFW. Never expose internal TCP 8099. See Step 4 for the full safe command sequence. HCM does not automatically configure firewall or DNS; the bootstrap can offer Caddy installation with confirmation.
 
 **မြန်မာလို:** VPS အသစ်ကို SSH ဝင်ပြီး System packages၊ Domain/DNS၊ Cloud Firewall၊ UFW၊ Caddy/HTTPS ပြင်ဆင်မှုများကို [INSTALL.md](INSTALL.md) ထဲက အဆင့် (၁) မှ (၅) အတိုင်း အရင်လုပ်ပါ။ SSH port ကို မဖွင့်ထားဘဲ Firewall မဖွင့်ပါနှင့်။ ပြီးမှ အောက်ပါ Installer Command ကို run ပါ။
 
@@ -46,7 +46,7 @@ This starts the guided installer on a fresh Ubuntu / Debian VPS. It verifies the
 Copy this single command into a private interactive terminal on a fresh Ubuntu / Debian VPS (root or sudo user). It downloads the pinned public bootstrap, verifies its SHA-256, then verifies the signed release before opening the guided installer. The bootstrap can install missing prerequisites with your confirmation. You need `curl` and `sha256sum` to start.
 
 ~~~sh
-f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/0af8d193a07212115a60a5db71a585487507daea/install.sh -o "$f" && printf '%s  %s\n' '36fb2ab5aae827e7b4e2389e2a6f16edba767e672638dd2f35a2e24c2b604dcc' "$f" | sha256sum -c - && sh "$f"
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/b1c5b207e0d3aa74d11e54d1c7ad66a23ce739bd/install.sh -o "$f" && printf '%s  %s\n' '314e1c54ad3903d629d9e1269fc6bcef81b92003a265d6cf87fbf2d08199b9ca' "$f" | sha256sum -c - && sh "$f"
 ~~~
 
 Prepare the two DNS hostnames and HTTPS ingress first (see [INSTALL.md](INSTALL.md)). Follow the wizard prompts; after it succeeds run `hcm`. The public bootstrap is pinned to an immutable commit; the stable update worker intentionally ignores this pre-release.
@@ -126,6 +126,18 @@ hcm status
 ~~~
 
 Open your Admin HTTPS hostname to sign in. For customer access, configure the Mini App in your Telegram bot. Keep credentials and generated encryption keys private.
+
+### Existing installation: diagnose without reinstalling
+
+If the Admin website or Telegram bot does not respond, **do not reinstall or delete the database**. Run this command on the VPS:
+
+~~~sh
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/b1c5b207e0d3aa74d11e54d1c7ad66a23ce739bd/install.sh -o "$f" && printf '%s  %s\n' '314e1c54ad3903d629d9e1269fc6bcef81b92003a265d6cf87fbf2d08199b9ca' "$f" | sha256sum -c - && sh "$f" --diagnose
+~~~
+
+The diagnostic checks service states, backend health, DNS, local HTTPS, the public route from the VPS, Telegram polling configuration, and the installer token using read-only Telegram getMe/getWebhookInfo calls when no database credential override is configured. It does not reinstall, reset the firewall, change DNS, remove webhooks, consume Telegram updates, or print secrets. A successful VPS-local test does not prove external access. Send /start to the bot to verify actual delivery.
+
+**မြန်မာလို:** Website/Bot မရလျှင် Install ထပ်မလုပ်ပါနှင့်။ VPS မှာ အပေါ်က diagnostic command ကို run ပြီး FAIL/WARN လိုင်းတွေကို စစ်ပါ။ Token နှင့် password မပို့ပါနှင့်.
 
 ## Other platforms
 
