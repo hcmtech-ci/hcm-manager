@@ -218,10 +218,10 @@ This starts the guided installer on a fresh Ubuntu / Debian VPS. It verifies the
 On a fresh Ubuntu / Debian VPS with `curl` and `sha256sum`, run the following in a private interactive terminal as root or a user with sudo access. It verifies the pinned bootstrap SHA-256, chooses the architecture, verifies the release key, manifest signature and every signed file, and then opens the setup wizard. Do not bypass a failed verification.
 
 ~~~sh
-f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/0af8d193a07212115a60a5db71a585487507daea/install.sh -o "$f" && printf '%s  %s\n' '36fb2ab5aae827e7b4e2389e2a6f16edba767e672638dd2f35a2e24c2b604dcc' "$f" | sha256sum -c - && sh "$f"
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/b1c5b207e0d3aa74d11e54d1c7ad66a23ce739bd/install.sh -o "$f" && printf '%s  %s\n' '314e1c54ad3903d629d9e1269fc6bcef81b92003a265d6cf87fbf2d08199b9ca' "$f" | sha256sum -c - && sh "$f"
 ~~~
 
-If it requests prerequisite package installation, review the prompt before accepting. Then proceed to Step 7. This command does not auto-configure DNS, firewall or Caddy.
+If it requests prerequisite package installation, review the prompt before accepting. Then proceed to Step 7. This command does not auto-configure DNS or firewall. If Caddy is missing, the bootstrap offers to install the distribution package; stopping a newly installed unused stock Caddy service requires separate confirmation.
 
 ### Manual download and verification alternative
 
@@ -303,7 +303,7 @@ Password and token input is hidden. Do not paste them into GitHub, chat, shell c
 
 **မြန်မာလို:** Install ပြီးရင် hcm command၊ Service status နဲ့ HTTPS ကိုစစ်ပြီး Panel ဝင်ပါ။
 
-Wait for `Installation and HTTPS health checks passed`. Open a fresh terminal if necessary.
+After the signed wizard finishes, the public bootstrap runs diagnostics. Warnings/failures must be resolved before acceptance; do not reinstall. Open a fresh terminal if necessary.
 
 ~~~sh
 hcm
@@ -365,8 +365,21 @@ Live Telegram, payment, VPN, public HTTPS, fresh-VPS reboot, and GitHub update/r
 | Port occupied | `sudo ss -lntp`; identify the owner. Do not kill an unknown service. |
 | TLS certificate error | Both DNS names, ports 80/443, provider firewall and Caddy log; do not bypass certificate verification. |
 | Download/signature error | Check the network and official release URL; stop on mismatch. |
+| Cloudflare 522 / external HTTPS times out while local TLS works | Check the actual origin IP assignment, provider ingress, OS firewall/routing, and independent external connectivity. Do not switch to insecure HTTP or disable TLS validation. |
 | Bot does not respond | Check whether polling is enabled, token is correct and no other bot consumer is active. Do not publish token or raw logs. |
 | Existing/partial installation | Preserve all data and configuration; do not rerun the fresh-install wizard over it. |
+
+### Existing installation: diagnose without reinstalling
+
+If the Admin website or Telegram bot does not respond, **do not reinstall or delete the database**. Run this command on the VPS:
+
+~~~sh
+f=$(mktemp) && curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/hcmtech-ci/hcm-manager/b1c5b207e0d3aa74d11e54d1c7ad66a23ce739bd/install.sh -o "$f" && printf '%s  %s\n' '314e1c54ad3903d629d9e1269fc6bcef81b92003a265d6cf87fbf2d08199b9ca' "$f" | sha256sum -c - && sh "$f" --diagnose
+~~~
+
+The diagnostic checks service states, backend health, DNS, local HTTPS, the public route from the VPS, Telegram polling configuration, and the installer token using read-only Telegram getMe/getWebhookInfo calls when no database credential override is configured. It does not reinstall, reset the firewall, change DNS, remove webhooks, consume Telegram updates, or print secrets. A successful VPS-local test does not prove external access. Send /start to the bot to verify actual delivery.
+
+**မြန်မာလို:** Website/Bot မရလျှင် Install ထပ်မလုပ်ပါနှင့်။ VPS မှာ အပေါ်က diagnostic command ကို run ပြီး FAIL/WARN လိုင်းတွေကို စစ်ပါ။ Token နှင့် password မပို့ပါနှင့်.
 
 After an installed service exists, use:
 
